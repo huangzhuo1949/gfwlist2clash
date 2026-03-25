@@ -10,6 +10,12 @@ from typing import Iterable, List, Optional, Set, Tuple
 
 
 DOMAIN_RE = re.compile(r"^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$", re.IGNORECASE)
+GOOGLE_PLAY_PROCESS_NAMES = [
+    "com.android.vending",
+    "com.google.android.gms",
+    "com.google.android.gsf",
+    "com.google.android.gsf.login",
+]
 
 
 @dataclass
@@ -158,6 +164,7 @@ def build_rules_for_config(parsed: ParsedGFWList, policy: str) -> List[str]:
     out: List[str] = []
     out.extend(f"DOMAIN-SUFFIX,{domain},DIRECT" for domain in parsed.allow_domains)
     out.extend(f"DOMAIN-SUFFIX,{domain},{policy}" for domain in parsed.block_domains)
+    out.extend(f"PROCESS-NAME,{proc},{policy}" for proc in GOOGLE_PLAY_PROCESS_NAMES)
     out.append("MATCH,DIRECT")
     return out
 
@@ -166,6 +173,7 @@ def build_rules_provider_payload(parsed: ParsedGFWList) -> List[str]:
     rules: List[str] = []
     rules.extend(f"DOMAIN-SUFFIX,{domain}" for domain in parsed.allow_domains)
     rules.extend(f"DOMAIN-SUFFIX,{domain}" for domain in parsed.block_domains)
+    rules.extend(f"PROCESS-NAME,{proc}" for proc in GOOGLE_PLAY_PROCESS_NAMES)
     return rules
 
 
